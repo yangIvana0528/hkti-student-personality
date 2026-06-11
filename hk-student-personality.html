@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HKTI · 地球online港硕服角色创建</title>
+<style>
+  :root {
+    --bg: #F6EADA;
+    --card: #FCF9F5;
+    --card-hover: #FFF8F2;
+    --border: #E5D8C8;
+    --border-light: #EDE3D6;
+    --text: #2C1810;
+    --text-dim: #8C7E6E;
+    --text-soft: #B0A395;
+    --rose: #E988A7;
+    --rose-dark: #D47390;
+    --rose-light: #FDF0F3;
+    --rose-pale: #FFF5F7;
+    --mint: #70CCBD;
+    --mint-dark: #5AB8A8;
+    --mint-light: #E8F8F5;
+    --amber: #E0A850;
+    --sage: #8FB996;
+    --shadow-sm: 0 2px 8px rgba(44,24,16,0.06);
+    --shadow-md: 0 4px 16px rgba(44,24,16,0.08);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; justify-content: center; align-items: center;
+    padding: 20px;
+    background-image:
+      radial-gradient(ellipse at 25% 15%, rgba(233,136,167,0.06) 0%, transparent 55%),
+      radial-gradient(ellipse at 75% 85%, rgba(112,204,189,0.06) 0%, transparent 55%);
+  }
+
+  .container { width: 100%; max-width: 600px; }
+
+  /* ====== SCREENS ====== */
+  .screen { display: none; }
+  .screen.active { display: block; animation: fadeUp 0.4s cubic-bezier(0.16,1,0.3,1) forwards; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes popIn { 0%{transform:scale(0.85);opacity:0} 60%{transform:scale(1.03)} 100%{transform:scale(1);opacity:1} }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+  @keyframes shimmer { 0%{background-position:-200% 0} 100%{background-position:200% 0} }
+
+  /* ====== CARD BASE ====== */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+    padding: 36px 28px;
+    text-align: center;
+  }
+
+  /* ====== START SCREEN ====== */
+  .sys-badge {
+    display: inline-block;
+    background: var(--rose-pale);
+    color: var(--rose-dark);
+    font-size: 11px; font-weight: 600;
+    padding: 5px 14px; border-radius: 20px;
+    letter-spacing: 1px; margin-bottom: 16px;
+  }
+  .start-icon-wrap { display: inline-block; margin-bottom: 8px; animation: float 3s ease-in-out infinite; }
+  .pixel-icon { display: grid; grid-template-columns: repeat(16,5px); grid-template-rows: repeat(16,5px); gap: 1px; justify-content: center; }
+  .pixel-icon .px { width: 5px; height: 5px; border-radius: 1px; }
+
+  .start-title {
+    font-size: 24px; font-weight: 800; line-height: 1.4; margin-bottom: 4px;
+  }
+  .start-title .t1 { color: var(--rose); }
+  .start-title .t2 { color: var(--text); }
+
+  .author {
+    font-size: 13px; color: var(--text-dim); margin-bottom: 18px; font-weight: 500;
+  }
+  .author span { color: var(--rose); }
+
+  .subtitle {
+    font-size: 14px; color: var(--text-dim); line-height: 1.8; margin-bottom: 18px;
+  }
+  .subtitle em { color: var(--rose); font-style: normal; font-weight: 600; }
+
+  .tag-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 24px; }
+  .tag {
+    font-size: 12px; font-weight: 600; padding: 7px 14px; border-radius: 20px;
+    background: var(--card); border: 1px solid var(--border);
+  }
+  .tag.t1 { color: var(--rose); border-color: var(--rose-light); background: var(--rose-pale); }
+  .tag.t2 { color: var(--mint-dark); border-color: var(--mint-light); background: var(--mint-light); }
+  .tag.t3 { color: var(--amber); border-color: #FDF3E0; background: #FFFBF5; }
+  .tag.t4 { color: var(--sage); border-color: #E8F0E8; background: #F5FAF5; }
+
+  .q-count { font-size: 13px; color: var(--text-soft); margin-bottom: 24px; }
+
+  /* ====== BUTTONS ====== */
+  .btn {
+    display: inline-block; border: none; cursor: pointer;
+    font-size: 15px; font-weight: 700; padding: 14px 36px;
+    border-radius: 28px; letter-spacing: 0.5px;
+    transition: all 0.2s cubic-bezier(0.16,1,0.3,1);
+  }
+  .btn-primary {
+    background: var(--rose); color: #fff;
+    box-shadow: 0 4px 14px rgba(233,136,167,0.35);
+  }
+  .btn-primary:hover { background: var(--rose-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(233,136,167,0.45); }
+  .btn-primary:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(233,136,167,0.3); }
+
+  .btn-outline {
+    background: transparent; color: var(--text);
+    border: 2px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--rose); color: var(--rose); }
+
+  /* ====== QUIZ SCREEN ====== */
+  .quiz-header { display: flex; align-items: center; gap: 10px; margin-bottom: 24px; }
+  .quiz-header .step-label {
+    font-size: 12px; font-weight: 700; color: var(--rose);
+    white-space: nowrap; letter-spacing: 0.5px;
+  }
+  .progress-bar {
+    flex: 1; height: 6px; background: var(--border-light);
+    border-radius: 3px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, var(--rose), var(--mint));
+    transition: width 0.5s cubic-bezier(0.16,1,0.3,1);
+  }
+  .question-text {
+    font-size: 20px; font-weight: 700; margin-bottom: 20px; line-height: 1.5;
+    border-left: 4px solid var(--rose); padding-left: 14px; color: var(--text);
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    background: var(--card); border: 2px solid var(--border);
+    border-radius: var(--radius-sm); padding: 15px 18px; cursor: pointer;
+    font-size: 15px; line-height: 1.5;
+    display: flex; align-items: center; gap: 12px;
+    transition: all 0.15s cubic-bezier(0.16,1,0.3,1);
+    box-shadow: var(--shadow-sm);
+  }
+  .option:hover { border-color: var(--rose); background: var(--rose-pale); transform: translateX(3px); }
+  .option.selected {
+    background: var(--rose-light); border-color: var(--rose);
+    color: var(--rose-dark); font-weight: 600; transform: translateX(3px);
+    box-shadow: 0 2px 12px rgba(233,136,167,0.15);
+  }
+  .option .emoji { font-size: 26px; flex-shrink: 0; }
+
+  /* ====== RESULT SCREEN ====== */
+  .result-badge {
+    display: inline-block; background: var(--mint-light);
+    color: var(--mint-dark); font-size: 11px; font-weight: 700;
+    padding: 5px 16px; border-radius: 20px;
+    letter-spacing: 1px; margin-bottom: 14px;
+  }
+  .result-icon { font-size: 72px; display: block; margin-bottom: 6px; animation: popIn 0.5s cubic-bezier(0.16,1,0.3,1) forwards; }
+  .result-title { font-size: 24px; font-weight: 800; color: var(--text); margin-bottom: 2px; }
+  .result-class { font-size: 14px; color: var(--rose); font-weight: 600; margin-bottom: 4px; }
+  .result-code { font-size: 12px; color: var(--text-soft); letter-spacing: 2px; margin-bottom: 16px; font-weight: 500; }
+
+  /* Radar */
+  .radar-wrap { display: flex; justify-content: center; margin-bottom: 18px; }
+  canvas#radar { display: block; border-radius: 12px; }
+
+  /* Stat grid */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; text-align: left; }
+  .stat-row {
+    background: var(--card); border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm); padding: 10px 12px;
+    display: flex; align-items: center; gap: 8px; font-size: 12px;
+  }
+  .stat-row .stat-emoji { font-size: 20px; flex-shrink: 0; }
+  .stat-row .stat-info { flex: 1; min-width: 0; }
+  .stat-row .stat-name { color: var(--text-dim); font-size: 11px; font-weight: 600; margin-bottom: 3px; }
+  .stat-row .stat-bar-wrap { height: 4px; background: var(--border-light); border-radius: 2px; overflow: hidden; }
+  .stat-row .stat-bar-fill { height: 100%; border-radius: 2px; transition: width 0.7s cubic-bezier(0.16,1,0.3,1); }
+  .stat-row .stat-val { font-size: 11px; font-weight: 700; flex-shrink: 0; }
+
+  .desc-box {
+    background: var(--card); border: 1px solid var(--border-light);
+    border-radius: var(--radius-sm); padding: 16px;
+    font-size: 13px; color: var(--text-dim); line-height: 1.8; margin-bottom: 16px; text-align: left;
+  }
+
+  .share-box {
+    background: var(--rose-pale); border: 1px dashed var(--rose);
+    border-radius: var(--radius-sm); padding: 12px 16px;
+    font-size: 12px; color: var(--rose-dark); margin-bottom: 16px;
+    cursor: pointer; text-align: center; word-break: break-all;
+    transition: all 0.2s;
+  }
+  .share-box:hover { background: var(--rose-light); border-style: solid; }
+
+  .btn-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+  /* Toast */
+  .copied-toast {
+    position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--mint); color: #fff; font-weight: 700; font-size: 14px;
+    padding: 12px 24px; z-index: 1000; display: none;
+    border-radius: 24px; box-shadow: 0 4px 16px rgba(112,204,189,0.4);
+    animation: popIn 0.3s cubic-bezier(0.16,1,0.3,1);
+  }
+  .copied-toast.show { display: block; }
+
+  @media (max-width: 480px) {
+    .card { padding: 24px 16px; }
+    .start-title { font-size: 20px; }
+    .question-text { font-size: 17px; }
+    .stat-grid { grid-template-columns: 1fr; }
+    .result-title { font-size: 20px; }
+    .btn { font-size: 14px; padding: 12px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ==================== START SCREEN ==================== -->
+  <div class="screen active" id="screen-start">
+    <div class="card">
+      <div class="sys-badge">▸ EARTH ONLINE · HK MASTER SERVER ◂</div>
+      <div class="start-icon-wrap"><div class="pixel-icon" id="pixel-art"></div></div>
+      <h1 class="start-title">
+        <span class="t1">[HKTI]</span><br>
+        <span class="t2">地球online·港硕服 角色创建</span>
+      </h1>
+      <div class="author">✦ @YANGYF ✦</div>
+      <p class="subtitle">
+        欢迎来到<em>地球online</em>港硕服务器。<br>
+        系统将根据你的留学选择分配属性点，<br>
+        生成你的<em>专属角色卡</em>。
+      </p>
+      <div class="tag-row">
+        <span class="tag t1">🏫 一年制硕</span>
+        <span class="tag t2">🌏 跨境生活</span>
+        <span class="tag t3">🍜 饮食碰撞</span>
+        <span class="tag t4">🗣 粤语挑战</span>
+      </div>
+      <p class="q-count">12项属性分配 · 8维雷达图 · 16种角色职业</p>
+      <button class="btn btn-primary" id="btn-start">开始注册</button>
+    </div>
+  </div>
+
+  <!-- ==================== QUIZ SCREEN ==================== -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <span class="step-label" id="q-num">属性 1/12</span>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="question-text" id="question-text"></div>
+    <div class="options" id="options"></div>
+  </div>
+
+  <!-- ==================== RESULT SCREEN ==================== -->
+  <div class="screen" id="screen-result">
+    <div class="card">
+      <div class="result-badge">▸ 角色创建完成 · CHARACTER CREATED ◂</div>
+      <span class="result-icon" id="result-icon"></span>
+      <h2 class="result-title" id="result-title"></h2>
+      <div class="result-class" id="result-class"></div>
+      <p class="result-code" id="result-code"></p>
+
+      <div class="radar-wrap"><canvas id="radar" width="280" height="280"></canvas></div>
+
+      <div class="stat-grid" id="stat-grid"></div>
+      <div class="desc-box" id="result-desc"></div>
+
+      <div class="share-box" id="share-box" title="点击导出角色卡">📋 点击导出角色卡</div>
+      <div class="btn-group">
+        <button class="btn btn-outline" id="btn-restart">重新注册</button>
+        <button class="btn btn-primary" id="btn-share">导出角色卡</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="copied-toast" id="toast">✅ 角色卡已导出！去分享给朋友吧~</div>
+
+<script>
+// ==================== PIXEL ART ====================
+(function(){
+  var C = document.getElementById('pixel-art'); if (!C) return;
+  var grid = [
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0],
+    [0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+    [0,0,0,0,0,0,0,0,0,2,2,2,0,0,0,0],
+    [0,0,0,0,0,0,0,0,2,2,3,2,2,0,0,0],
+    [0,0,0,0,0,0,2,2,2,2,2,2,2,2,0,0],
+    [0,0,0,0,0,2,2,3,2,2,2,3,2,2,0,0],
+    [0,0,0,0,2,2,2,2,2,3,2,2,2,2,0,0],
+    [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2],
+    [2,1,2,1,2,1,2,1,2,1,2,1,2,1,2,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+    [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+  ];
+  var clr = {0:'transparent',1:'#C8BBA8',2:'#B0A090',3:'#E988A7',4:'#70CCBD',5:'#A96074'};
+  grid.forEach(function(row){
+    row.forEach(function(c){
+      var px = document.createElement('span'); px.className = 'px';
+      px.style.background = clr[c] || 'transparent';
+      if (c===4) px.style.boxShadow = '0 0 4px rgba(112,204,189,0.6)';
+      if (c===3) px.style.boxShadow = '0 0 4px rgba(233,136,167,0.6)';
+      C.appendChild(px);
+    });
+  });
+})();
+
+// ==================== QUESTIONS ====================
+var questions = [
+  { q:"✈️ 刚到香港第一天，放下行李后，你最先想做的是？", opts:[
+    {t:"冲去维港看夜景，拍照发朋友圈定位",e:"🌃",d:"E"},
+    {t:"约上同专业的新同学，一起找家茶餐厅吃饭",e:"🍜",d:"C"},
+    {t:"打开地图研究周边超市、地铁站、洗衣房",e:"🗺️",d:"P"},
+    {t:"在房间收拾行李、连好WiFi、给家人报平安",e:"🏠",d:"H"}
+  ]},
+  { q:"🗣️ 走在街上听到周围全是粤语，你的第一反应是？", opts:[
+    {t:"好有意思！立刻下载多邻国开始学粤语",e:"🤩",d:"A"},
+    {t:"虽然听不懂，但这正是我想要的沉浸式体验",e:"🌊",d:"E"},
+    {t:"有点紧张，尽量用普通话或英语跟人交流",e:"😅",d:"K"},
+    {t:"没事，先观察周围人的互动方式再决定怎么融入",e:"👀",d:"P"}
+  ]},
+  { q:"📚 开学第一周，教授布置了大量英文文献阅读，你会？", opts:[
+    {t:"制定详细阅读计划，按优先级逐篇攻克",e:"📋",d:"P"},
+    {t:"先跟同学组队分工，每人读一部分再分享笔记",e:"🤝",d:"C"},
+    {t:"挑最感兴趣的读，剩下的随缘——passion最重要",e:"✨",d:"V"},
+    {t:"去图书馆泡一整天，享受学术氛围的沉浸感",e:"📖",d:"S"}
+  ]},
+  { q:"🍲 面对港式饮食（茶餐厅/车仔面/菠萝油），你的态度是？", opts:[
+    {t:"每周打卡一家本地老字号，做美食地图攻略",e:"🗺️",d:"E"},
+    {t:"什么都试一遍！沙爹牛肉通粉？来者不拒",e:"🍽️",d:"A"},
+    {t:"偶尔尝尝可以，但还是想念内地麻辣烫和外卖",e:"🥡",d:"K"},
+    {t:"自己买菜做饭，港式食材也能做出家乡味",e:"👨‍🍳",d:"S"}
+  ]},
+  { q:"🏠 租房时，以下哪项是你最看重的？", opts:[
+    {t:"离学校近，能多睡半小时比什么都重要",e:"⏰",d:"P"},
+    {t:"有独立卫浴和好view，生活品质不能妥协",e:"🏙️",d:"V"},
+    {t:"跟认识的同学合租，有人照应才有安全感",e:"👥",d:"C"},
+    {t:"周边生活便利——超市、餐厅、地铁步行可达",e:"🏪",d:"S"}
+  ]},
+  { q:"💬 课堂小组讨论时，你通常会？", opts:[
+    {t:"主动担任组长，协调分工并确保进度",e:"🎯",d:"C"},
+    {t:"认真准备自己的部分，用数据和逻辑说服组员",e:"📊",d:"P"},
+    {t:"倾听大家的想法，在关键节点给出建设性意见",e:"💡",d:"V"},
+    {t:"做好分内事，不抢风头也不拖后腿",e:"✅",d:"S"}
+  ]},
+  { q:"🫂 在香港交朋友，你更倾向于？", opts:[
+    {t:"主动参加各种社团活动和networking event",e:"🎉",d:"C"},
+    {t:"认识本地同学和外国交换生，拓展国际视野",e:"🌍",d:"E"},
+    {t:"跟同是内地来的同学抱团取暖，互相照应",e:"🤗",d:"K"},
+    {t:"随缘——合得来就深交，不强求社交数量",e:"🍃",d:"S"}
+  ]},
+  { q:"😰 临近期末，三门课的deadline撞在一起，你会？", opts:[
+    {t:"立刻列出所有任务的优先级和时间线，严格执行",e:"📅",d:"P"},
+    {t:"约同学一起去图书馆通宵，互相监督打气",e:"🌙",d:"C"},
+    {t:"先稳住心态——出去跑个步、喝杯奶茶再回来战斗",e:"🧘",d:"A"},
+    {t:"相信自己的节奏，不跟别人比进度，按部就班完成",e:"🐢",d:"S"}
+  ]},
+  { q:"🎯 谈到毕业后的职业规划，你更偏向？", opts:[
+    {t:"留在香港工作，利用IANG签证打入国际职场",e:"💼",d:"E"},
+    {t:"回内地发展，香港学历+跨境经验是差异化优势",e:"🇨🇳",d:"P"},
+    {t:"还没想好——先享受当下，船到桥头自然直",e:"🏖️",d:"A"},
+    {t:"有一个模糊的梦想方向，但需要更多探索才能确定",e:"🧭",d:"V"}
+  ]},
+  { q:"🌴 圣诞/春节假期，你的计划是？", opts:[
+    {t:"买廉价机票去东南亚国家玩一圈，趁留学多旅行",e:"✈️",d:"E"},
+    {t:"回内地跟家人朋友团聚，充电后再回香港",e:"🏡",d:"K"},
+    {t:"留在香港深度探索——行山、离岛、博物馆",e:"⛰️",d:"A"},
+    {t:"利用假期做实习或学新技能，为求职加码",e:"📈",d:"P"}
+  ]},
+  { q:"🤔 遇到文化差异带来的误解或摩擦时，你通常？", opts:[
+    {t:"觉得很有趣——这是跨文化生活的必修课，愿意学习和调整",e:"😊",d:"A"},
+    {t:"理性分析差异背后的原因，尝试找到双方都能接受的方式",e:"🧠",d:"P"},
+    {t:"心里不太舒服但不会当面表达，默默保持自己的习惯",e:"🤐",d:"K"},
+    {t:"跟朋友吐槽一下释放情绪，然后继续做自己",e:"😤",d:"S"}
+  ]},
+  { q:"🌟 回望整个留学经历，你觉得最大的收获是？", opts:[
+    {t:"视野的开拓——看到了人生更多的可能性",e:"🔭",d:"V"},
+    {t:"解决问题的能力——在一个完全陌生的环境里活下来了",e:"🛠️",d:"P"},
+    {t:"认识的人——无论是挚友、导师还是萍水相逢的过客",e:"💞",d:"C"},
+    {t:"对自己的了解——知道自己真正想要什么、不想要什么",e:"🪞",d:"S"}
+  ]}
+];
+
+// ==================== DIMENSIONS ====================
+var dims = [
+  { key:"E", name:"探索力", emoji:"🧭", color:"#70CCBD" },
+  { key:"H", name:"安顿力", emoji:"🏡", color:"#70CCBD" },
+  { key:"C", name:"社交力", emoji:"🤝", color:"#E988A7" },
+  { key:"S", name:"独行力", emoji:"🧘", color:"#E988A7" },
+  { key:"P", name:"执行力", emoji:"🎯", color:"#E0A850" },
+  { key:"V", name:"远见力", emoji:"🔮", color:"#E0A850" },
+  { key:"A", name:"适应力", emoji:"🌊", color:"#8FB996" },
+  { key:"K", name:"坚守力", emoji:"🏔️", color:"#8FB996" },
+];
+var dimMap = {}; dims.forEach(function(d){ dimMap[d.key]=d; });
+
+var dimMax = { E:6, H:1, C:7, S:8, P:10, V:5, A:6, K:5 };
+
+// ==================== 16 CHARACTER CLASSES ====================
+var classes = {
+  "ECPA": { name:"位面漫游者", icon:"🌏", cls:"Plane Walker · 跨维度探险系",
+    desc:"你的属性面板极度均衡而外向——高探索、善社交、强执行、快适应。你把香港当作通往多元宇宙的传送门，每一段经历都在为你积累跨位面生存经验。无论是茶餐厅的暗语点单还是中环的职场丛林，你都能迅速找到自己的节奏。你是那种在任何服务器都能活得很好的玩家。" },
+  "ECPK": { name:"文化使徒", icon:"🎭", cls:"Culture Apostle · 跨文化外交系",
+    desc:"你既渴望探索世界的广度，又珍视自己文化根脉的深度。你善于在不同文化间充当桥梁，但也保有不可动摇的内核。在一个国际学生聚会中，你会是那个用流利英语讲述家乡故事、同时让所有人都感到被尊重的人。你的力量来自「根」与「翼」的平衡。" },
+  "ECVA": { name:"世界编织者", icon:"🌍", cls:"World Weaver · 全球愿景系",
+    desc:"你的面板由远见和联结驱动——你看到的不只是香港，而是一张通往更大世界的蓝图。你来港硕不是为了一个学位，而是为了接入全球网络、积累跨文化资本。你心中有一个还未说出口的愿景，香港只是第一章。未来你可能会创业、做跨国项目、或发起一场属于你世代的文化运动。" },
+  "ECVK": { name:"深境守望者", icon:"💫", cls:"Deep Realm Watcher · 边界守护系",
+    desc:"你的属性分布呈现出有趣的矛盾——高探索高社交，却同时高坚守。你愿意走进新世界，但从不打算留在那里；你享受与人联结，但从不让联结定义你。你像一棵有根有叶的树，树冠伸向四方，根系却紧紧抓住自己的土壤。这种张力让你既能融入任何环境，又永远不会迷失自己。" },
+  "ESPA": { name:"孤狼执行者", icon:"🚀", cls:"Lone Wolf Executor · 效率至上级",
+    desc:"你的面板清晰直接：高执行力、高适应力、低社交依赖。你来香港目标明确——拿到学位、提升竞争力、打开职业通道。你不浪费时间去迎合社交泡沫，而是用结果说话。你是那种期末所有人都崩溃时已经交完论文、找好实习、顺便考了个证的人。效率是你的信仰，独立是你的护甲。" },
+  "ESPK": { name:"秩序构筑师", icon:"📐", cls:"Order Architect · 精密规划系",
+    desc:"你来之前就已经做好了完整攻略。每一步都经过计算，每一个选择都有备选方案。你不太被周围人的节奏影响，也不会因为别人都在实习就盲目焦虑。你的力量来自清晰的自我认知和精准的执行力。也许你的留学生活没有什么戏剧化的故事，但你会是走得最稳的那个。" },
+  "ESVA": { name:"虚空观察者", icon:"🔭", cls:"Void Observer · 深度思考系",
+    desc:"你享受孤独带来的思考空间——香港的多元与喧嚣对你来说是绝佳的研究样本。你不急于融入，而是站在观察者的位置消化一切。你对世界有独特且不随波逐流的见解。留学对你来说是一场思想实验，你从中获得的洞察力远超过课堂知识本身。你是天生的思想者，而非社交动物。" },
+  "ESVK": { name:"隐士贤者", icon:"🌙", cls:"Hermit Sage · 自修体系",
+    desc:"你来香港更多是为了自我成长而非外在认可。一个人行山、一个人探索小店、一个人读书思考——这些是你的能量来源。你不排斥社交，但社交从来不是你定义自己的方式。你的内心世界丰盈到不需要外部验证。香港只是你漫长修行路上安静而深刻的一站。" },
+  "HCPA": { name:"家园守护者", icon:"🫶", cls:"Hearth Guardian · 社群凝聚系",
+    desc:"你有着在陌生环境中快速营造归属感的稀有天赋。你不太追逐新鲜刺激，但总能把身边的人凝聚成温暖的圈子。在香港，你是那个组织火锅局、记得每个人生日、让所有人感到被关心的人。你的力量不是来自冒险，而是来自你创造的那个让人安心的小世界。" },
+  "HCPK": { name:"根系连结者", icon:"🏮", cls:"Root Connector · 本土融合系",
+    desc:"你在香港创造了一个属于自己的舒适生态——有可靠的同伴，也保持着自己的生活节奏。你不会为了融入而改变本质，却用自己的方式在这座城市扎下了根。你善于在保持自我的同时维系深刻的社交关系，是一种温柔而坚定的存在。你的留学生活是一场「慢慢来」的胜利。" },
+  "HCVA": { name:"传承匠人", icon:"🎨", cls:"Legacy Crafter · 文化创新系",
+    desc:"你对文化有着敏锐的感知力，既欣赏香港的国际化，也珍视自己的传统。你不会简单地「变成谁」，而是思考如何将两地的优势结合——也许是创业项目、也许是文化交流、也许是一种全新的生活方式。你的视野超越了个人发展——你希望创造出对更多人有意义的东西。" },
+  "HCVK": { name:"灯塔守望者", icon:"🏯", cls:"Lighthouse Keeper · 价值坚守系",
+    desc:"你对外界变化持审慎态度，但内心自有一片完整的天地。你建立了一套适合自己的生活体系，不会轻易被潮流动摇。你珍惜熟悉的人和事，用时间和真诚浇灌深厚的友谊。你的留学故事也许不张扬，但那种安静生长的力量往往最动人。在一个人人都在追逐的时代，你是那个知道自己要什么的人。" },
+  "HSPA": { name:"清风旅人", icon:"🌿", cls:"Gentle Breeze Traveler · 随遇而安系",
+    desc:"你有着随和的性格和出人意料的适应力，在香港找到了一种自在的生活方式。你不追求轰轰烈烈的故事，但能在日常中发现无尽的美好——一顿好吃的茶餐厅、一趟随性的离岛游、一个安静的下午。你证明了：不需要改变自己，也能在任何城市活得很好。你是那种不卷不焦虑、却总能找到生活乐趣的玩家。" },
+  "HSPK": { name:"磐石定居者", icon:"🛋️", cls:"Bedrock Settler · 专注当下系",
+    desc:"你对自己有清醒的认知——知道喜欢什么、不喜欢什么，并且坦诚地接受这一切。你在香港建立了一个小而美的世界：舒适的房间、几家相熟的店铺、三两知己。你不追求广度而是深度，不追求速度而是品质。你的留学生活是一场「对自己诚实」的长期游戏，结局不是你去了多少地方，而是你活成了自己想要的样子。" },
+  "HSVA": { name:"深海哲人", icon:"🌅", cls:"Deep Sea Philosopher · 内省洞察系",
+    desc:"你在香港这个喧嚣的城市中找到了一方安静的内心世界。你喜欢思考胜过表达，观察胜过参与。留学对你来说是一段向内探索的旅程——通过理解一个不同的社会来更好地理解自己。你身上有一种不事张扬却令人印象深刻的深度。你是那种话不多、但一开口就让所有人认真听的角色。" },
+  "HSVK": { name:"归隐修士", icon:"🏞️", cls:"Reclusive Monk · 从容自洽系",
+    desc:"你是最忠于自己的玩家——不迎合、不焦虑、不随波逐流。在香港这个欲望涌动的城市里，你保持着一份难得的清醒和从容。你知道什么对自己最重要，并且不介意为此走得慢一点。你的留学生活像一杯清茶——初品平淡，回味却甘。你不是没有选择，而是做出了最忠于自己的选择。" }
+};
+
+// ==================== STATE ====================
+var currentQ = 0;
+var scores = { E:0,H:0,C:0,S:0,P:0,V:0,A:0,K:0 };
+
+// ==================== SCREEN SWITCHING ====================
+function switchScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active');
+}
+
+// ==================== QUIZ LOGIC ====================
+function startQuiz() {
+  currentQ = 0;
+  scores = { E:0,H:0,C:0,S:0,P:0,V:0,A:0,K:0 };
+  switchScreen('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion() {
+  var q = questions[currentQ];
+  document.getElementById('q-num').textContent = '属性 '+ (currentQ+1) +'/12';
+  document.getElementById('progress-fill').style.width = ((currentQ / questions.length) * 100) + '%';
+  document.getElementById('question-text').textContent = q.q;
+  var c = document.getElementById('options'); c.innerHTML = '';
+  q.opts.forEach(function(opt, idx) {
+    var div = document.createElement('div'); div.className = 'option';
+    div.innerHTML = '<span class="emoji">'+opt.e+'</span><span>'+opt.t+'</span>';
+    div.addEventListener('click', (function(d,i){ return function(){ selectOption(i,d); }; })(opt.d, idx));
+    c.appendChild(div);
+  });
+}
+
+function selectOption(idx, dim) {
+  var opts = document.querySelectorAll('#options .option');
+  opts.forEach(function(o,i){ o.classList.toggle('selected', i===idx); });
+  scores[dim]++;
+  setTimeout(function(){
+    currentQ++;
+    if (currentQ >= questions.length) { showResult(); }
+    else { renderQuestion(); }
+  }, 280);
+}
+
+// ==================== RESULT ====================
+function getType() {
+  return (scores.E>=scores.H?'E':'H')+(scores.C>=scores.S?'C':'S')+(scores.P>=scores.V?'P':'V')+(scores.A>=scores.K?'A':'K');
+}
+
+function showResult() {
+  switchScreen('screen-result');
+  var type = getType();
+  var ch = classes[type];
+
+  document.getElementById('result-icon').textContent = ch.icon;
+  document.getElementById('result-title').textContent = ch.name;
+  document.getElementById('result-class').textContent = ch.cls;
+  document.getElementById('result-code').textContent = '[ HKTI-'+type+' ]';
+  document.getElementById('result-desc').textContent = ch.desc;
+
+  drawRadar(scores);
+
+  var grid = document.getElementById('stat-grid'); grid.innerHTML = '';
+  dims.forEach(function(d){
+    var raw = scores[d.key];
+    var max = dimMax[d.key] || 1;
+    var pct = Math.round(raw/max*100);
+    var barColor = d.color;
+    var row = document.createElement('div'); row.className = 'stat-row';
+    row.innerHTML =
+      '<span class="stat-emoji">'+d.emoji+'</span>'+
+      '<span class="stat-info">'+
+        '<div class="stat-name">'+d.name+'</div>'+
+        '<div class="stat-bar-wrap"><div class="stat-bar-fill" style="width:'+pct+'%;background:'+barColor+';box-shadow:0 0 4px '+barColor+'"></div></div>'+
+      '</span>'+
+      '<span class="stat-val" style="color:'+barColor+'">'+raw+'/'+max+'</span>';
+    grid.appendChild(row);
+  });
+
+  var share = '[HKTI 地球online·港硕服 角色创建]\n角色：'+ch.name+'（'+type+'）\n职业：'+ch.cls+'\n\n来港留学的每一个选择，都在定义你的角色属性。\n你也来生成你的专属角色卡吧！\n—— @YANGYF';
+  var box = document.getElementById('share-box');
+  box.textContent = '📋 '+share;
+  box.dataset.share = share;
+}
+
+// ==================== RADAR CHART ====================
+function drawRadar(scores) {
+  var canvas = document.getElementById('radar');
+  if (!canvas) return;
+  var ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  var W = canvas.width, H = canvas.height;
+  var cx = W/2, cy = H/2;
+  var R = 102;
+  ctx.clearRect(0,0,W,H);
+
+  // Background
+  ctx.fillStyle = '#FCF9F5';
+  ctx.fillRect(0,0,W,H);
+
+  // Grid rings
+  [0.25, 0.5, 0.75, 1.0].forEach(function(ring){
+    ctx.beginPath();
+    for (var i=0; i<=8; i++) {
+      var ang = (i/8)*Math.PI*2 - Math.PI/2;
+      var r = R * ring;
+      if (i===0) ctx.moveTo(cx+Math.cos(ang)*r, cy+Math.sin(ang)*r);
+      else ctx.lineTo(cx+Math.cos(ang)*r, cy+Math.sin(ang)*r);
+    }
+    ctx.closePath();
+    ctx.strokeStyle = ring===1 ? '#D5CCC0' : '#E8E0D5';
+    ctx.lineWidth = ring===1 ? 1.5 : 1;
+    ctx.stroke();
+  });
+
+  // Axis lines
+  dims.forEach(function(d,i){
+    var ang = (i/8)*Math.PI*2 - Math.PI/2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(cx+Math.cos(ang)*R, cy+Math.sin(ang)*R);
+    ctx.strokeStyle = '#E8E0D5';
+    ctx.lineWidth = 0.8;
+    ctx.stroke();
+  });
+
+  // Data polygon
+  var points = dims.map(function(d,i){
+    var raw = scores[d.key];
+    var max = dimMax[d.key] || 1;
+    var pct = raw / max;
+    var ang = (i/8)*Math.PI*2 - Math.PI/2;
+    return { x: cx+Math.cos(ang)*R*pct, y: cy+Math.sin(ang)*R*pct };
+  });
+
+  // Fill
+  ctx.beginPath();
+  points.forEach(function(p,i){ if(i===0)ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(233,136,167,0.15)';
+  ctx.fill();
+
+  // Stroke
+  ctx.beginPath();
+  points.forEach(function(p,i){ if(i===0)ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y); });
+  ctx.closePath();
+  ctx.strokeStyle = '#E988A7';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  // Data points
+  points.forEach(function(p){
+    ctx.fillStyle = '#E988A7';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI*2); ctx.fill();
+  });
+
+  // Labels
+  ctx.font = 'bold 10px -apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  dims.forEach(function(d,i){
+    var ang = (i/8)*Math.PI*2 - Math.PI/2;
+    var lr = R + 16;
+    var lx = cx + Math.cos(ang)*lr;
+    var ly = cy + Math.sin(ang)*lr;
+    ctx.fillStyle = d.color;
+    ctx.fillText(d.name.replace('力',''), lx, ly);
+  });
+
+  // Center dot
+  ctx.fillStyle = '#D5CCC0';
+  ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI*2); ctx.fill();
+}
+
+// ==================== SHARE ====================
+function copyShare() {
+  var text = (document.getElementById('share-box').dataset.share||'') + '\n' + window.location.href;
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function(){
+      var t = document.getElementById('toast'); t.classList.add('show');
+      setTimeout(function(){ t.classList.remove('show'); }, 2000);
+    }).catch(function(){ alert('复制失败，请手动复制~'); });
+  } else {
+    alert('复制失败，请手动复制~\n\n'+text);
+  }
+}
+
+// ==================== EVENT BINDINGS ====================
+document.addEventListener('DOMContentLoaded', function(){
+  document.getElementById('btn-start').addEventListener('click', startQuiz);
+  document.getElementById('btn-restart').addEventListener('click', startQuiz);
+  document.getElementById('btn-share').addEventListener('click', copyShare);
+  document.getElementById('share-box').addEventListener('click', copyShare);
+});
+</script>
+</body>
+</html>
